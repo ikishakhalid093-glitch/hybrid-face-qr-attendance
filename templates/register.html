@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Register Student - Hybrid Face &amp; QR System{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card">
+      <h2>Student Details</h2>
+      <label for="regId">Unique Student ID</label>
+      <input id="regId" type="text" placeholder="e.g., 2022-bc-032" />
+
+      <label for="regName">Student Name</label>
+      <input id="regName" type="text" placeholder="e.g., Isha Khalid" />
+
+      <label for="regGroup">Class or Semester</label>
+      <input id="regGroup" type="text" list="groupList" value="6th Semester" placeholder="e.g., Class 10, 2nd Year, or 6th Semester" />
+
+      <div class="checkbox-row">
+        <input id="captureFace" type="checkbox" checked />
+        <label for="captureFace" style="margin: 0; font-weight: 500;">Capture face photo (uncheck for QR-only registration)</label>
+      </div>
+
+      <button id="regBtn" class="btn" onclick="registerStudent()">Register Student</button>
+      <div id="regStatus" class="status"></div>
+
+      <div id="qrPreview" class="qr-preview">
+        <p style="font-size: 13px; margin-bottom: 6px; font-weight: 600;">Student QR Code:</p>
+        <img id="qrImg" src="" alt="Student QR Code" /><br />
+        <a id="qrDownload" href="#" download style="font-size: 13px; color: #2563eb;">Download QR Code</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Registration Webcam</h2>
+      <video id="regVideo" autoplay playsinline></video>
+    </div>
+  </div>
+{% endblock %}

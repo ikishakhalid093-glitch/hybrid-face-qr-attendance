@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Mark Attendance - Hybrid Face &amp; QR System{% endblock %}
+
+{% block content %}
+  <div class="grid">
+    <div class="card">
+      <h2>Active Session</h2>
+
+      <label>Attendance Mode</label>
+      <div class="mode-switch">
+        <button type="button" id="modeDailyBtn" class="mode-btn" onclick="setMode('daily')">
+          School (Once / Day)
+        </button>
+        <button type="button" id="modeSubjectBtn" class="mode-btn active" onclick="setMode('subject')">
+          University (Per Subject)
+        </button>
+      </div>
+      <p id="modeHint" class="mode-hint">Each student can be marked present once per subject per day.</p>
+
+      <label id="attGroupLabel" for="attGroup">Semester / Class</label>
+      <input id="attGroup" type="text" list="groupList" value="6th Semester" placeholder="e.g., 6th Semester or Class 10" />
+
+      <div id="subjectWrapper">
+        <label for="attSubject">Subject / Course</label>
+        <input id="attSubject" type="text" list="subjectList" value="Machine Learning" placeholder="e.g., Machine Learning" />
+      </div>
+
+      <video id="attVideo" autoplay playsinline></video>
+      <button id="markBtn" class="btn" style="margin-top: 12px;" onclick="markAttendance()">Scan Face / QR &amp; Mark Attendance</button>
+      <div id="attStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Last Scan Result</h2>
+      <img id="resultImg" class="preview-img" alt="Annotated scan preview will appear here" />
+    </div>
+  </div>
+{% endblock %}

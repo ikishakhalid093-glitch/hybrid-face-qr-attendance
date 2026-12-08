@@ -1,0 +1,14 @@
+﻿venv/
+.venv/
+__pycache__/
+*.py[cod]
+live_capture.jpg
+*.pkl
+*.h5
+static/known_faces/
+static/qr_codes/
+students.csv
+attendance.csv
+.vscode/
+.DS_Store
+Thumbs.db

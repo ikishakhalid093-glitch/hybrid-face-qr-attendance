@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Hybrid Face &amp; QR Attendance System{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Hybrid Face &amp; QR Attendance System</h1>
+      <p>Supports both School (Daily) and University (Per-Subject) attendance with RetinaFace + ArcFace &amp; QR fallback</p>
+    </div>
+
+    <nav class="nav-bar">
+      <a href="{{ url_for('index') }}" class="nav-link {% if active_page == 'attendance' %}active{% endif %}">
+        Mark Attendance
+      </a>
+      <a href="{{ url_for('register_page') }}" class="nav-link {% if active_page == 'register' %}active{% endif %}">
+        Register Student
+      </a>
+      <a href="{{ url_for('records_page') }}" class="nav-link {% if active_page == 'records' %}active{% endif %}">
+        Records &amp; Export
+      </a>
+    </nav>
+
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Shared suggestions for both School/College Classes and University Semesters -->
+  <datalist id="groupList">
+    <option value="Class 9"></option>
+    <option value="Class 10"></option>
+    <option value="1st Year"></option>
+    <option value="2nd Year"></option>
+    <option value="1st Semester"></option>
+    <option value="2nd Semester"></option>
+    <option value="3rd Semester"></option>
+    <option value="4th Semester"></option>
+    <option value="5th Semester"></option>
+    <option value="6th Semester"></option>
+    <option value="7th Semester"></option>
+    <option value="8th Semester"></option>
+  </datalist>
+  <datalist id="subjectList">
+    <option value="Machine Learning"></option>
+    <option value="Artificial Intelligence"></option>
+    <option value="Data Structures"></option>
+    <option value="Database Systems"></option>
+    <option value="Web Development"></option>
+  </datalist>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
