@@ -1,61 +1,145 @@
 {% extends "base.html" %}
 
-{% block title %}Records &amp; Export - Hybrid Face &amp; QR System{% endblock %}
+{% block title %}Records &amp; Analytics - Hybrid Face &amp; QR System{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <h2>Attendance Records</h2>
-    <div class="filters">
+  <div class="space-y-6">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <label for="filterGroup">Filter by Class / Semester</label>
-        <select id="filterGroup" onchange="renderTables()">
-          <option value="">All Classes / Semesters</option>
-        </select>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Attendance Analytics &amp; Directory</h1>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">Real-time attendance insights, CSV exports, and student registry</p>
       </div>
-      <div>
-        <label for="filterSubject">Filter by Subject / Mode</label>
-        <select id="filterSubject" onchange="renderTables()">
-          <option value="">All Subjects</option>
-        </select>
+      <button type="button" onclick="downloadFilteredCSV()"
+        class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-xs font-semibold text-white dark:text-obsidian-950 shadow-sm transition flex items-center gap-2">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+        <span>Export Filtered CSV</span>
+      </button>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Enrolled Students</span>
+          <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <p id="kpiTotalStudents" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2 tabular-nums">0</p>
       </div>
-      <div>
-        <label for="filterDate">Filter by Date</label>
-        <input id="filterDate" type="date" onchange="renderTables()" />
+
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Check-Ins Today</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <p id="kpiPresentToday" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">0</p>
       </div>
-      <div>
-        <button class="btn btn-green" style="margin-bottom: 14px;" onclick="downloadFilteredCSV()">Export CSV</button>
+
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Total Logged Scans</span>
+          <i data-lucide="database" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <p id="kpiTotalScans" class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2 tabular-nums">0</p>
+      </div>
+
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500 dark:text-zinc-400">Biometric vs QR Split</span>
+          <i data-lucide="scan-face" class="w-4 h-4 text-slate-400"></i>
+        </div>
+        <p id="kpiFaceRatio" class="text-lg font-bold text-slate-900 dark:text-white mt-3 tabular-nums">-- / --</p>
       </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Student ID</th>
-          <th>Name</th>
-          <th>Class / Semester</th>
-          <th>Subject / Session</th>
-          <th>Date</th>
-          <th>Time</th>
-          <th>Verified By</th>
-        </tr>
-      </thead>
-      <tbody id="attendanceBody"></tbody>
-    </table>
-  </div>
+    <!-- Analytics Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Attendance by Class / Semester</h3>
+        <div class="h-52">
+          <canvas id="chartGroups"></canvas>
+        </div>
+      </div>
 
-  <div class="card section-gap">
-    <h2>Registered Students</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Student ID</th>
-          <th>Name</th>
-          <th>Class / Semester</th>
-          <th>Method</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="studentsBody"></tbody>
-    </table>
+      <div class="lg:col-span-4 bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Verification Breakdown</h3>
+        <div class="h-52 flex items-center justify-center">
+          <canvas id="chartMethods"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Attendance Logs Table -->
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Attendance Log History</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="setTodayFilter()"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-800 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition">
+            Today
+          </button>
+          <button type="button" onclick="resetFilters()"
+            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-800 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition">
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <input id="searchRecords" type="text" oninput="renderTables()" placeholder="Search student name or ID..."
+          class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500" />
+
+        <select id="filterGroup" onchange="renderTables()"
+          class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500">
+          <option value="">All Classes / Semesters</option>
+        </select>
+
+        <select id="filterSubject" onchange="renderTables()"
+          class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500">
+          <option value="">All Subjects</option>
+        </select>
+
+        <input id="filterDate" type="date" onchange="renderTables()"
+          class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500" />
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-zinc-800">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-obsidian-950 text-slate-500 dark:text-zinc-400 text-[11px] uppercase tracking-wider border-b border-slate-200/80 dark:border-zinc-800">
+            <tr>
+              <th class="px-4 py-3 font-semibold">Student</th>
+              <th class="px-4 py-3 font-semibold">Student ID</th>
+              <th class="px-4 py-3 font-semibold">Class / Semester</th>
+              <th class="px-4 py-3 font-semibold">Subject / Session</th>
+              <th class="px-4 py-3 font-semibold">Date &amp; Time</th>
+              <th class="px-4 py-3 font-semibold">Method</th>
+            </tr>
+          </thead>
+          <tbody id="attendanceBody" class="divide-y divide-slate-100 dark:divide-zinc-800/80"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Registered Students Directory -->
+    <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
+      <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-4">Registered Students</h2>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-zinc-800">
+        <table class="w-full text-left text-xs sm:text-sm">
+          <thead class="bg-slate-50 dark:bg-obsidian-950 text-slate-500 dark:text-zinc-400 text-[11px] uppercase tracking-wider border-b border-slate-200/80 dark:border-zinc-800">
+            <tr>
+              <th class="px-4 py-3 font-semibold">Student</th>
+              <th class="px-4 py-3 font-semibold">Student ID</th>
+              <th class="px-4 py-3 font-semibold">Class / Semester</th>
+              <th class="px-4 py-3 font-semibold">Enrollment</th>
+              <th class="px-4 py-3 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody" class="divide-y divide-slate-100 dark:divide-zinc-800/80"></tbody>
+        </table>
+      </div>
+    </div>
+
   </div>
 {% endblock %}

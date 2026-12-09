@@ -3,36 +3,130 @@
 {% block title %}Register Student - Hybrid Face &amp; QR System{% endblock %}
 
 {% block content %}
-  <div class="grid">
-    <div class="card">
-      <h2>Student Details</h2>
-      <label for="regId">Unique Student ID</label>
-      <input id="regId" type="text" placeholder="e.g., 2022-bc-032" />
+  <div class="mb-6">
+    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Student Enrollment</h1>
+    <p class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+      Capture a biometric face template and issue a unique student QR pass
+    </p>
+  </div>
 
-      <label for="regName">Student Name</label>
-      <input id="regName" type="text" placeholder="e.g., Isha Khalid" />
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <label for="regGroup">Class or Semester</label>
-      <input id="regGroup" type="text" list="groupList" value="6th Semester" placeholder="e.g., Class 10, 2nd Year, or 6th Semester" />
-
-      <div class="checkbox-row">
-        <input id="captureFace" type="checkbox" checked />
-        <label for="captureFace" style="margin: 0; font-weight: 500;">Capture face photo (uncheck for QR-only registration)</label>
+    <!-- LEFT COLUMN: Student Form (6 cols) -->
+    <div class="lg:col-span-6 bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)] space-y-4">
+      <div>
+        <label for="regId" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">Unique Student ID</label>
+        <input id="regId" type="text" placeholder="e.g., 2022-bc-032"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500 transition" />
       </div>
 
-      <button id="regBtn" class="btn" onclick="registerStudent()">Register Student</button>
-      <div id="regStatus" class="status"></div>
-
-      <div id="qrPreview" class="qr-preview">
-        <p style="font-size: 13px; margin-bottom: 6px; font-weight: 600;">Student QR Code:</p>
-        <img id="qrImg" src="" alt="Student QR Code" /><br />
-        <a id="qrDownload" href="#" download style="font-size: 13px; color: #2563eb;">Download QR Code</a>
+      <div>
+        <label for="regName" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">Student Full Name</label>
+        <input id="regName" type="text" placeholder="e.g., Isha Khalid"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500 transition" />
       </div>
+
+      <div>
+        <label for="regGroup" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">Class or Semester</label>
+        <input id="regGroup" type="text" list="groupList" value="6th Semester"
+          placeholder="e.g., Class 10, 2nd Year, or 6th Semester"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-slate-900 dark:focus:border-zinc-500 transition" />
+      </div>
+
+      <!-- Face Capture Switch -->
+      <label class="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 cursor-pointer">
+        <div>
+          <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white">Enable Face Biometrics</p>
+          <p class="text-[11px] text-slate-500 dark:text-zinc-400">Uncheck to enroll with QR code only</p>
+        </div>
+        <input id="captureFace" type="checkbox" checked onchange="toggleFaceCaptureUI()"
+          class="w-4 h-4 accent-slate-900 dark:accent-white rounded" />
+      </label>
+
+      <!-- Photo Upload Option -->
+      <div id="uploadFallbackBox" class="p-3.5 rounded-xl bg-slate-50/70 dark:bg-obsidian-950/70 border border-dashed border-slate-300 dark:border-zinc-800">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-700 dark:text-zinc-300">Upload Reference Photo</p>
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400">Optional alternative to live webcam capture</p>
+          </div>
+          <label class="px-3 py-1.5 rounded-lg bg-white dark:bg-obsidian-800 hover:bg-slate-100 dark:hover:bg-zinc-700 border border-slate-200 dark:border-zinc-700 text-xs font-semibold text-slate-800 dark:text-zinc-200 cursor-pointer shadow-sm transition shrink-0">
+            Browse File
+            <input id="regFileInput" type="file" accept="image/*" onchange="handleRegFileUpload(event)" class="hidden" />
+          </label>
+        </div>
+        <div id="uploadFileInfo" class="hidden mt-2.5 flex items-center justify-between text-xs text-slate-700 dark:text-zinc-300 bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-zinc-800 px-3 py-1.5 rounded-lg">
+          <span id="uploadFileName" class="truncate font-mono text-[11px]"></span>
+          <button type="button" onclick="clearRegFileUpload()" class="text-rose-600 dark:text-rose-400 font-semibold hover:underline ml-2">Remove</button>
+        </div>
+      </div>
+
+      <button id="regBtn" type="button" onclick="registerStudent()"
+        class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-50 text-sm font-semibold text-white dark:text-obsidian-950 shadow-sm transition flex items-center justify-center gap-2">
+        <i data-lucide="user-check" class="w-4 h-4"></i>
+        <span>Complete Registration</span>
+      </button>
+
+      <div id="regStatus" class="hidden rounded-xl p-3.5 text-xs sm:text-sm font-medium border"></div>
     </div>
 
-    <div class="card">
-      <h2>Registration Webcam</h2>
-      <video id="regVideo" autoplay playsinline></video>
+    <!-- RIGHT COLUMN: Enrollment Camera & Digital Credential Card (6 cols) -->
+    <div class="lg:col-span-6 space-y-6">
+
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)]">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Enrollment Viewfinder</h2>
+          <span class="text-[11px] text-slate-500 dark:text-zinc-400">Align face inside guide</span>
+        </div>
+
+        <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-zinc-800 aspect-video">
+          <video id="regVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+          <img id="uploadPreviewImg" class="hidden w-full h-full object-cover" alt="Uploaded student preview" />
+
+          <div id="faceGuideOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div class="w-36 h-48 rounded-full border-2 border-dashed border-white/75 shadow-[0_0_0_9999px_rgba(9,9,11,0.42)]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student QR Credential Card -->
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)]">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white mb-3.5">Issued Student QR Pass</h2>
+
+        <div id="qrEmptyState" class="rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-dashed border-slate-200 dark:border-zinc-800 p-6 text-center">
+          <p class="text-xs text-slate-500 dark:text-zinc-400">Submit student details to generate an official QR verification pass.</p>
+        </div>
+
+        <div id="qrPreview" class="hidden">
+          <div id="printablePass" class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row items-center gap-5 shadow-md border border-slate-800">
+            <div class="bg-white p-2.5 rounded-xl shrink-0">
+              <img id="qrImg" src="" alt="Student QR Code" class="w-28 h-28 object-contain" />
+            </div>
+            <div class="text-center sm:text-left flex-1 min-w-0">
+              <span id="passMethod" class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-1.5">
+                Face + QR
+              </span>
+              <h3 id="passName" class="text-lg font-bold text-white truncate">Student Name</h3>
+              <p id="passId" class="text-xs font-mono text-zinc-300 mt-0.5">ID: --</p>
+              <p id="passGroup" class="text-xs text-zinc-400 mt-0.5">Session: --</p>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center gap-3">
+            <a id="qrDownload" href="#" download
+              class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 text-xs font-semibold text-white dark:text-obsidian-950 text-center transition flex items-center justify-center gap-2">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download QR PNG</span>
+            </a>
+            <button type="button" onclick="window.print()"
+              class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-obsidian-800 dark:hover:bg-zinc-700 text-xs font-semibold text-slate-800 dark:text-zinc-200 transition flex items-center justify-center gap-2">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
 {% endblock %}

@@ -3,37 +3,144 @@
 {% block title %}Mark Attendance - Hybrid Face &amp; QR System{% endblock %}
 
 {% block content %}
-  <div class="grid">
-    <div class="card">
-      <h2>Active Session</h2>
-
-      <label>Attendance Mode</label>
-      <div class="mode-switch">
-        <button type="button" id="modeDailyBtn" class="mode-btn" onclick="setMode('daily')">
-          School (Once / Day)
-        </button>
-        <button type="button" id="modeSubjectBtn" class="mode-btn active" onclick="setMode('subject')">
-          University (Per Subject)
-        </button>
-      </div>
-      <p id="modeHint" class="mode-hint">Each student can be marked present once per subject per day.</p>
-
-      <label id="attGroupLabel" for="attGroup">Semester / Class</label>
-      <input id="attGroup" type="text" list="groupList" value="6th Semester" placeholder="e.g., 6th Semester or Class 10" />
-
-      <div id="subjectWrapper">
-        <label for="attSubject">Subject / Course</label>
-        <input id="attSubject" type="text" list="subjectList" value="Machine Learning" placeholder="e.g., Machine Learning" />
-      </div>
-
-      <video id="attVideo" autoplay playsinline></video>
-      <button id="markBtn" class="btn" style="margin-top: 12px;" onclick="markAttendance()">Scan Face / QR &amp; Mark Attendance</button>
-      <div id="attStatus" class="status"></div>
+  <!-- Page Heading & Segmented Policy Switcher -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Live Attendance Terminal</h1>
+      <p id="modeHint" class="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-0.5">
+        Each student can be marked present once per subject per day.
+      </p>
     </div>
 
-    <div class="card">
-      <h2>Last Scan Result</h2>
-      <img id="resultImg" class="preview-img" alt="Annotated scan preview will appear here" />
+    <!-- Apple / Linear Style Segmented Control -->
+    <div class="inline-flex p-1 rounded-xl bg-slate-200/75 dark:bg-obsidian-900 border border-slate-200 dark:border-zinc-800 self-start">
+      <button type="button" id="modeDailyBtn" onclick="setMode('daily')"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-zinc-400">
+        School · Daily
+      </button>
+      <button type="button" id="modeSubjectBtn" onclick="setMode('subject')"
+        class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-obsidian-800 text-slate-900 dark:text-white shadow-sm">
+        University · Per Subject
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: Camera Terminal & Session Controls (7 cols) -->
+    <div class="lg:col-span-7 bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)]">
+
+      <!-- Session Parameters -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+        <div>
+          <label id="attGroupLabel" for="attGroup" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">
+            Semester / Class
+          </label>
+          <input id="attGroup" type="text" list="groupList" value="6th Semester" oninput="renderSessionFeed()"
+            placeholder="e.g., 6th Semester or Class 10"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:focus:ring-white/10 focus:border-slate-900 dark:focus:border-zinc-500 transition" />
+        </div>
+
+        <div id="subjectWrapper">
+          <label for="attSubject" class="block text-xs font-semibold text-slate-700 dark:text-zinc-300 mb-1.5">
+            Subject / Course
+          </label>
+          <input id="attSubject" type="text" list="subjectList" value="Machine Learning" oninput="renderSessionFeed()"
+            placeholder="e.g., Machine Learning"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-900/10 dark:focus:ring-white/10 focus:border-slate-900 dark:focus:border-zinc-500 transition" />
+        </div>
+      </div>
+
+      <!-- Elevated Camera Viewport -->
+      <div class="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-200 dark:border-zinc-800 aspect-video shadow-inner">
+        <video id="attVideo" autoplay playsinline class="w-full h-full object-cover"></video>
+
+        <!-- Minimalist Optical Viewfinder -->
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="relative w-48 h-48 sm:w-56 sm:h-56">
+            <span class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-white/80 rounded-tl-xl"></span>
+            <span class="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-white/80 rounded-tr-xl"></span>
+            <span class="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-white/80 rounded-bl-xl"></span>
+            <span class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-white/80 rounded-br-xl"></span>
+          </div>
+        </div>
+
+        <!-- Scan Sweep Overlay -->
+        <div id="scanOverlay" class="hidden pointer-events-none absolute inset-0 bg-emerald-950/15">
+          <div class="scan-line absolute left-8 right-8 h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_14px_#34d399]"></div>
+        </div>
+
+        <!-- Top Telemetry Pill -->
+        <div class="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
+          <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-medium text-white flex items-center gap-1.5 border border-white/10">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Optical Sensor Active
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md text-[11px] font-mono text-zinc-200 border border-white/10">
+            QR → Face Fallback
+          </span>
+        </div>
+      </div>
+
+      <!-- Action Bar: Primary Scan Button + Hands-Free Auto-Scan -->
+      <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <button id="markBtn" type="button" onclick="markAttendance()"
+          class="flex-1 py-3 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-zinc-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold text-white dark:text-obsidian-950 shadow-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="scan" class="w-4 h-4"></i>
+          <span>Scan Face / QR &amp; Mark Attendance</span>
+        </button>
+
+        <label class="inline-flex items-center justify-between sm:justify-start gap-2.5 px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-slate-200 dark:border-zinc-800 cursor-pointer select-none">
+          <span id="autoScanStatus" class="text-xs font-semibold text-slate-600 dark:text-zinc-300">Auto-Scan Off</span>
+          <input type="checkbox" id="autoScanToggle" onchange="toggleAutoScan()" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-300 dark:bg-zinc-700 rounded-full peer peer-checked:bg-emerald-500 relative transition after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+
+      <!-- Verification Feedback Banner -->
+      <div id="attStatus" class="hidden mt-4 rounded-xl p-3.5 text-xs sm:text-sm font-medium border"></div>
+    </div>
+
+    <!-- RIGHT COLUMN: Annotated Frame & Session Roster (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+
+      <!-- Last Scan Annotated Output -->
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)]">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Verification Output</h2>
+          <span id="lastScanTime" class="text-[11px] font-mono text-slate-400 dark:text-zinc-500">Standby</span>
+        </div>
+
+        <div id="resultPlaceholder" class="rounded-xl bg-slate-50 dark:bg-obsidian-950 border border-dashed border-slate-200 dark:border-zinc-800 aspect-video flex flex-col items-center justify-center text-center p-6">
+          <div class="w-10 h-10 rounded-xl bg-white dark:bg-obsidian-900 border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-400 dark:text-zinc-500 mb-2.5 shadow-sm">
+            <i data-lucide="qr-code" class="w-5 h-5"></i>
+          </div>
+          <p class="text-xs font-semibold text-slate-700 dark:text-zinc-300">Awaiting First Capture</p>
+          <p class="text-[11px] text-slate-400 dark:text-zinc-500 mt-1 max-w-xs">
+            Annotated QR bounding box or ArcFace match frame will render here
+          </p>
+        </div>
+
+        <img id="resultImg" class="hidden w-full rounded-xl border border-slate-200 dark:border-zinc-800 object-cover aspect-video" alt="Annotated scan preview" />
+      </div>
+
+      <!-- Active Session Roster -->
+      <div class="bg-white dark:bg-obsidian-900 border border-slate-200/90 dark:border-zinc-800 rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(0,0,0,0.03),0_10px_30px_rgba(15,23,42,0.04)]">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">Today's Session Roster</h2>
+            <p class="text-[11px] text-slate-500 dark:text-zinc-400">Checked-in students for active session</p>
+          </div>
+          <span id="sessionPresentCount" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/20 tabular-nums">
+            0 Present
+          </span>
+        </div>
+
+        <div id="sessionFeedList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+          <p class="text-xs text-slate-400 dark:text-zinc-500 py-8 text-center">No check-ins recorded for this session today.</p>
+        </div>
+      </div>
+
     </div>
   </div>
 {% endblock %}

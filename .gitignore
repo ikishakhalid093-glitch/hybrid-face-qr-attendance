@@ -12,3 +12,7 @@ attendance.csv
 .vscode/
 .DS_Store
 Thumbs.db
+
+templates_backup/
+static_backup/
+live_capture.jpg
